@@ -12,44 +12,6 @@
 #gate h1{font:38px/1.2 Georgia,serif;letter-spacing:-1.5px;margin:0}#gate p{max-width:25em}#gate progress{accent-color:#205846;width:min(20rem,85vw)}
 </style>
 <div id="root"><main id="gate"><h1>Room Studio</h1><p role="status">Open the complete private link from Messages to view this home.</p><progress hidden></progress></main></div>
-<script type="module">
-const status=document.querySelector('[role=status]'),progress=document.querySelector('progress')
-const token=new URLSearchParams(location.hash.slice(1)).get('v')
-const packs=[["studio","e8505a6f2bd90c8d6fdb"],["a","c9459b3df34cce4593cd"],["b","6fac63dae3a2bf395b29"],["c","61be78f194233e2f079f"],["d","bf935f426b009fb66b83"],["cards","6b75e271244cfc29c548"]]
-if(token)try{
-  if(!globalThis.DecompressionStream)throw Error('unsupported')
-  const bytes=Uint8Array.from(atob(token.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
-  const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt'])
-  const urls=window.studioAssets=Object.create(null)
-  status.textContent='Opening your home…'
-  progress.max=packs.length;progress.value=0;progress.hidden=false
-  async function unpack([name,revision],initial=true){
-    const response=await fetch(`${name}.bin?v=${revision}`)
-    if(!response.ok)throw Error('download')
-    const data=new Uint8Array(await response.arrayBuffer())
-    const zipped=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:new TextEncoder().encode(name)},key,data.subarray(12))
-    const pack=await new Response(new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'))).blob()
-    const start=4+new DataView(await pack.slice(0,4).arrayBuffer()).getUint32(0,true)
-    const files=JSON.parse(await pack.slice(4,start).text())
-    let offset=start
-    for(const [path,size,type] of files){
-      urls[path]=URL.createObjectURL(pack.slice(offset,offset+size,type));offset+=size
-    }
-    if(initial)progress.value++
-  }
-  // Authenticate the small application before downloading any models.
-  await unpack(packs[0]);await Promise.all(packs.slice(1).map(ref=>unpack(ref)))
-  const loading=new Map()
-  window.studioLoad=ref=>{
-    const [name]=ref
-    if(!loading.has(name))loading.set(name,unpack(ref,false).catch(error=>{loading.delete(name);throw error}))
-    return loading.get(name)
-  }
-  const style=document.createElement('link');style.rel='stylesheet';style.href=urls['/app.css'];document.head.append(style)
-  await import(urls['/app.js'])
-}catch(error){
-  progress.hidden=true
-  status.textContent=error.message==='unsupported'?'Open this link in a current version of Safari or Chrome.':error.name==='OperationError'?'This link could not unlock the home. Open the original private link.':'Could not load the studio. Check your connection and reload.'
-}
+<script type="module">var U=new TextEncoder;async function B(u){let S=await crypto.subtle.importKey("raw",u,"HKDF",!1,["deriveBits"]),v=r=>crypto.subtle.deriveBits({name:"HKDF",hash:"SHA-256",salt:U.encode("Studio \xB7 Cycles 1"),info:U.encode(r)},S,256),m=await crypto.subtle.importKey("raw",await v("messages"),"AES-GCM",!1,["encrypt","decrypt"]),g=async r=>"https://ppng.io/"+Array.from(new Uint8Array(await v("pipe:"+r)),i=>i.toString(16).padStart(2,"0")).join(""),y={redirect:"error",cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"};typeof window>"u"&&(y.headers={Connection:"close"});async function p(r,i,f){let s=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:"AES-GCM",iv:s,additionalData:U.encode(r)},m,i),d=await fetch(await g(r),{...y,method:"POST",signal:f,body:new Blob([s,c])});if(!d.ok)throw Error("Relay unavailable");await d.text()}async function A(r,i,f){let s=await fetch(await g(r),{...y,signal:f});if(!s.ok||!s.body)throw Error("No reply");let c=s.body.getReader(),d=[],w=0;for(;;){let{value:t,done:a}=await c.read();if(a)break;if(w+=t.byteLength,w>i+28)throw await c.cancel(),Error("Message too large");d.push(t)}let e=new Uint8Array(await new Blob(d).arrayBuffer());return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:e.subarray(0,12),additionalData:U.encode(r)},m,e.subarray(12)))}return{send:p,receive:A}}var k=document.querySelector("#gate [role=status]"),b=document.querySelector("#gate progress"),C=new URLSearchParams(location.hash.slice(1)).get("v"),R=new TextEncoder;async function M(u){if(!globalThis.DecompressionStream)throw Error("unsupported");let S=Uint8Array.from(atob(u.replaceAll("-","+").replaceAll("_","/")),e=>e.charCodeAt(0)),v=await crypto.subtle.importKey("raw",S,"AES-GCM",!1,["decrypt"]),m=await B(S),g=Promise.resolve();async function y(e){let t=crypto.randomUUID(),a=async()=>{let o=R.encode(JSON.stringify({ref:e,id:t,at:Date.now()}));await m.send("catalogue",o,AbortSignal.timeout(2e4))},n=g.then(a);return g=n.catch(()=>{}),await n,m.receive("object:"+t,e==="head"?8192:40*1024*1024,AbortSignal.timeout(12e4))}let p=await globalThis.caches?.open("room-studio-encrypted-v1").catch(()=>{});async function A(e,t){let a=new Uint8Array(await crypto.subtle.digest("SHA-256",e));return Array.from(a,n=>n.toString(16).padStart(2,"0")).join("")===t}async function r([,e,t]){let a=new URL("./encrypted/"+e,location.href).href,n=await p?.match(a);if(n){let l=new Uint8Array(await n.arrayBuffer());if(await A(l,e))return l;await p.delete(a)}let o;if(t){let l=await fetch(t).catch(()=>{});if(l?.ok){let h=new Uint8Array(await l.arrayBuffer());await A(h,e)&&(o=h)}}if(!o&&(o=await y(e),!await A(o,e)))throw Error("Integrity check failed");return p&&p.put(a,new Response(o)).catch(()=>{}),o}let i=window.studioAssets=Object.create(null);async function f(e){let t=await r(e),a=await crypto.subtle.decrypt({name:"AES-GCM",iv:t.subarray(0,12),additionalData:R.encode(e[0])},v,t.subarray(12)),n=await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream("gzip"))).blob(),o=4+new DataView(await n.slice(0,4).arrayBuffer()).getUint32(0,!0),l=JSON.parse(await n.slice(4,o).text()),h=o;for(let[x,E,D]of l)i[x]=URL.createObjectURL(n.slice(h,h+E,D)),h+=E}k.textContent="Connecting to your Mac\u2026";let s=JSON.parse(new TextDecoder().decode(await y("head")));k.textContent="Opening your home\u2026",b.max=s.length,b.value=0,b.hidden=!1,await Promise.all(s.map(async e=>{await f(e),b.value++}));let c=new Map,d=[Promise.resolve(),Promise.resolve(),Promise.resolve()];window.studioLoad=e=>{let t=e[1];if(!c.has(t)){let a=d.shift().then(()=>f(e));d.push(a.catch(()=>{c.delete(t)})),c.set(t,a)}return c.get(t)};let w=document.createElement("link");w.rel="stylesheet",w.href=i["/app.css"],document.head.append(w),await import(i["/app.js"])}C&&M(C).catch(u=>{b.hidden=!0,k.textContent=u.message==="unsupported"?"Open this link in a current version of Safari or Chrome.":u.name==="OperationError"?"This link could not unlock the home. Open the original private link.":"Could not open the catalogue. Check the Mac and connection, then reload."});
 </script>
 </html>
