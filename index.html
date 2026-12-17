@@ -15,7 +15,7 @@
 <script type="module">
 const status=document.querySelector('[role=status]'),progress=document.querySelector('progress')
 const token=new URLSearchParams(location.hash.slice(1)).get('v')
-const packs=[["studio","5c60a1906cbf854f36fc"],["a","c9459b3df34cce4593cd"],["b","6fac63dae3a2bf395b29"],["c","5417b534ee08df4f693e"],["d","7bab7d1d3a3a30160f1d"]]
+const packs=[["studio","7a88471bdda0ababbbb6"],["a","c9459b3df34cce4593cd"],["b","6fac63dae3a2bf395b29"],["c","5417b534ee08df4f693e"],["d","7bab7d1d3a3a30160f1d"],["cards","fe94018c25f7ba2b2dfc"]]
 if(token)try{
   if(!globalThis.DecompressionStream)throw Error('unsupported')
   const bytes=Uint8Array.from(atob(token.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
@@ -23,7 +23,7 @@ if(token)try{
   const urls=window.studioAssets=Object.create(null)
   status.textContent='Opening your home…'
   progress.max=packs.length;progress.value=0;progress.hidden=false
-  async function unpack([name,revision]){
+  async function unpack([name,revision],initial=true){
     const response=await fetch(`${name}.bin?v=${revision}`)
     if(!response.ok)throw Error('download')
     const data=new Uint8Array(await response.arrayBuffer())
@@ -35,10 +35,16 @@ if(token)try{
     for(const [path,size,type] of files){
       urls[path]=URL.createObjectURL(pack.slice(offset,offset+size,type));offset+=size
     }
-    progress.value++
+    if(initial)progress.value++
   }
   // Authenticate the small application before downloading any models.
-  await unpack(packs[0]);await Promise.all(packs.slice(1).map(unpack))
+  await unpack(packs[0]);await Promise.all(packs.slice(1).map(ref=>unpack(ref)))
+  const loading=new Map()
+  window.studioLoad=ref=>{
+    const [name]=ref
+    if(!loading.has(name))loading.set(name,unpack(ref,false).catch(error=>{loading.delete(name);throw error}))
+    return loading.get(name)
+  }
   const style=document.createElement('link');style.rel='stylesheet';style.href=urls['/app.css'];document.head.append(style)
   await import(urls['/app.js'])
 }catch(error){
