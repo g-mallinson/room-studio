@@ -15,7 +15,7 @@
 <script type="module">
 const status=document.querySelector('[role=status]'),progress=document.querySelector('progress')
 const token=new URLSearchParams(location.hash.slice(1)).get('v')
-const packs=[["studio","59e27997b111ff6e2c83"],["a","c9459b3df34cce4593cd"],["b","b9123d7118567f158cf8"],["c","9c613b5c9537ce472bc3"],["d","8e1fcc7d6b778cc60fe1"]]
+const packs=[["studio","c6c365ef2390e737719a"],["a","c9459b3df34cce4593cd"],["b","b9123d7118567f158cf8"],["c","9c613b5c9537ce472bc3"],["d","8e1fcc7d6b778cc60fe1"]]
 if(token)try{
   if(!globalThis.DecompressionStream)throw Error('unsupported')
   const bytes=Uint8Array.from(atob(token.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
