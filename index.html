@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#faf9f5">
+<link rel="icon" href="data:,">
+<title>Room Studio</title>
+<style>
+#gate{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;text-align:center;padding:24px;background:#f8f7f2;color:#203b32;font:16px/1.55 system-ui,sans-serif}
+#gate h1{font:38px/1.2 Georgia,serif;letter-spacing:-1.5px;margin:0}#gate p{max-width:25em}#gate progress{accent-color:#205846;width:min(20rem,85vw)}
+</style>
+<div id="root"><main id="gate"><h1>Room Studio</h1><p role="status">Open the complete private link from Messages to view this home.</p><progress hidden></progress></main></div>
+<script type="module">
+const status=document.querySelector('[role=status]'),progress=document.querySelector('progress')
+const token=new URLSearchParams(location.hash.slice(1)).get('v')
+const packs=[["studio","9472256e1f6d88443025"],["a","c9459b3df34cce4593cd"],["b","b9123d7118567f158cf8"],["c","9c613b5c9537ce472bc3"],["d","8e1fcc7d6b778cc60fe1"]]
+if(token)try{
+  if(!globalThis.DecompressionStream)throw Error('unsupported')
+  const bytes=Uint8Array.from(atob(token.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
+  const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt'])
+  const urls=window.studioAssets=Object.create(null)
+  status.textContent='Opening your home…'
+  progress.max=packs.length;progress.value=0;progress.hidden=false
+  async function unpack([name,revision]){
+    const response=await fetch(`${name}.bin?v=${revision}`)
+    if(!response.ok)throw Error('download')
+    const data=new Uint8Array(await response.arrayBuffer())
+    const zipped=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:new TextEncoder().encode(name)},key,data.subarray(12))
+    const pack=await new Response(new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'))).blob()
+    const start=4+new DataView(await pack.slice(0,4).arrayBuffer()).getUint32(0,true)
+    const files=JSON.parse(await pack.slice(4,start).text())
+    let offset=start
+    for(const [path,size,type] of files){
+      urls[path]=URL.createObjectURL(pack.slice(offset,offset+size,type));offset+=size
+    }
+    progress.value++
+  }
+  // Authenticate the small application before downloading any models.
+  await unpack(packs[0]);await Promise.all(packs.slice(1).map(unpack))
+  const style=document.createElement('link');style.rel='stylesheet';style.href=urls['/app.css'];document.head.append(style)
+  await import(urls['/app.js'])
+}catch(error){
+  progress.hidden=true
+  status.textContent=error.message==='unsupported'?'Open this link in a current version of Safari or Chrome.':error.name==='OperationError'?'This link could not unlock the home. Open the original private link.':'Could not load the studio. Check your connection and reload.'
+}
+</script>
+</html>
