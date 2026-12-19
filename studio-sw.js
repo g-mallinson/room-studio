@@ -2,7 +2,7 @@
 const root=self.registration.scope
 const files=["./","manifest.webmanifest","apple-touch-icon.png","studio-192.png","studio-512.png"].map(path=>new URL(path,root).href)
 const prefix='room-studio-launch:'+root
-const cacheName=prefix+'5d59c6ad8a790b85cd4abcf4bf885d08e19eafb256c2c2de03f23329904db71d'
+const cacheName=prefix+'576721fcfe3cbf97413fdf3d8de3a4be874a2a15a0eb702003e470dea93e4d7f'
 
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(files.map(url=>new Request(url,{cache:'reload'})))))
