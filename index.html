@@ -16,18 +16,23 @@
 <title>Room Studio</title>
 <style>
 #gate{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:#faf9f5;color:#213b33;text-align:center;font:16px/1.5 system-ui,sans-serif;accent-color:#205846}
-#gate section{width:min(100%,22rem);margin:auto}#gate img{border-radius:22%}#gate h1{font:38px/1.2 Georgia,serif;letter-spacing:-1.5px;margin:12px 0}#gate p{margin:12px 0 20px;color:#52635c;text-wrap:pretty}#gate progress{width:100%}
-#gate .loading-line:not(:empty){display:grid;align-items:center;min-height:3em;text-wrap:balance;font-weight:600}
-#gate .loading-line:not(:empty)+p{font-size:14px;margin:6px 0}
+#gate section{flex:none;width:min(100%,22rem);margin:auto}#gate img{border-radius:22%}#gate h1{font:38px/1.2 Georgia,serif;letter-spacing:-1.5px;margin:12px 0}#gate p{margin:12px 0 20px;color:#52635c;text-wrap:pretty}#gate progress{width:100%}
+#gate .loading-line:not(:empty){padding:.35em 0;line-height:1.5;overflow-wrap:anywhere;text-wrap:balance;font-weight:600}
+#gate .loading-line:not(:empty)+p{font-size:14px;margin:4px 0}
 #gate form{text-align:left}#gate input[type=password],#gate button{box-sizing:border-box;width:100%;min-height:48px;border-radius:12px;font:inherit;padding:10px 14px}#gate input[type=password]{margin-top:6px;border:1px solid #899a92;color:inherit;background:white}
 #gate label{font-size:15px;font-weight:600}#gate label+label{display:flex;align-items:center;gap:10px;min-height:48px;margin:4px 0 12px;font-weight:400}#gate input[type=checkbox]{width:20px;height:20px;margin:0}
 #gate button{cursor:pointer;border:0;background:#205846;color:white;font-weight:600}#gate button:active{background:#133d30}#gate #another{background:none;color:#205846;margin-top:6px}#gate :focus-visible{outline:3px solid #ac531e;outline-offset:2px}
 #gate input[type=password]{font:400 16px/1.5 system-ui,sans-serif}
-@media(max-height:500px) and (min-width:540px){
+@media(max-height:500px){
   #gate{padding-block:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom))}
-  #gate section:has(form:not([hidden])){display:grid;grid-template-columns:1fr 1.2fr;column-gap:28px;width:min(100%,42rem)}
   #gate img{width:52px;height:52px;justify-self:center}#gate h1{font-size:30px;margin:6px 0}#gate p{margin:4px 0 10px}
+}
+@media(max-height:500px) and (min-width:540px){
+  #gate section:has(form:not([hidden])){display:grid;grid-template-columns:1fr 1.2fr;column-gap:28px;width:min(100%,42rem)}
   #gate form{grid-area:1/2/4/3;align-self:center}
+}
+@media(max-height:300px){
+  #gate img{display:none}
 }
 </style>
 </head>
